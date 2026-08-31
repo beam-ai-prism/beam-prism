@@ -1,0 +1,25 @@
+name: Competitor Ads Sync
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # daily, offset from the lead sync
+  workflow_dispatch: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync competitor ads from Meta Ad Library
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOCAL_INGEST_WEBHOOK_URL: ${{ secrets.FOCAL_INGEST_WEBHOOK_URL }}
+          FOCAL_INGEST_WEBHOOK_TOKEN: ${{ secrets.FOCAL_INGEST_WEBHOOK_TOKEN }}
+        run: python automation/competitor_ads_sync/sync_ads.py
